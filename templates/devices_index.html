@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Распознавание устройств</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f2f5;
+            margin: 0;
+            padding: 30px 15px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: 0 auto;
+            padding: 30px;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #263547;
+        }
+
+        .description {
+            text-align: center;
+            color: #666;
+            line-height: 1.5;
+        }
+
+        form {
+            text-align: center;
+            padding: 25px 0;
+        }
+
+        input[type="file"] {
+            max-width: 100%;
+            margin-bottom: 20px;
+        }
+
+        button {
+            background-color: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #1d4ed8;
+        }
+
+        .image-container {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .uploaded-image {
+            max-width: 100%;
+            max-height: 300px;
+            object-fit: contain;
+            border-radius: 10px;
+        }
+
+        .result {
+            margin-top: 25px;
+            padding: 20px;
+            background-color: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .class-name {
+            font-size: 28px;
+            font-weight: bold;
+            color: #15803d;
+            margin: 10px 0;
+        }
+
+        .confidence {
+            font-size: 18px;
+        }
+
+        .probabilities {
+            margin-top: 25px;
+        }
+
+        .probability-label {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        .progress {
+            width: 100%;
+            height: 24px;
+            background-color: #e5e7eb;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background-color: #2563eb;
+            border-radius: 6px;
+        }
+
+        .progress-bar.winner {
+            background-color: #16a34a;
+        }
+
+        .error {
+            padding: 15px;
+            color: #b91c1c;
+            background-color: #fee2e2;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .footer {
+            margin-top: 30px;
+            text-align: center;
+            font-size: 13px;
+            color: #888;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Распознавание устройств</h1>
+
+    <p class="description">
+        Загрузите фотографию клавиатуры или
+        компьютерной мыши, чтобы нейронная сеть
+        определила класс устройства.
+    </p>
+
+    <!-- Форма загрузки изображения -->
+    <form action="/predict"
+          method="post"
+          enctype="multipart/form-data">
+
+        <input type="file"
+               name="file"
+               accept="image/*"
+               required>
+
+        <br>
+
+        <button type="submit">
+            Распознать изображение
+        </button>
+
+    </form>
+
+    <!-- Сообщение об ошибке -->
+    {% if error %}
+
+        <div class="error">
+            {{ error }}
+        </div>
+
+    {% endif %}
+
+    <!-- Загруженное изображение -->
+    {% if image_data %}
+
+        <div class="image-container">
+
+            <img class="uploaded-image"
+                 src="data:image/jpeg;base64,{{ image_data }}"
+                 alt="Загруженное изображение">
+
+        </div>
+
+    {% endif %}
+
+    <!-- Результат распознавания -->
+    {% if result %}
+
+        <div class="result">
+
+            <h2>Результат распознавания</h2>
+
+            <div class="class-name">
+                {{ result }}
+            </div>
+
+            <p class="confidence">
+                Уверенность модели:
+                <strong>
+                    {{ "%.2f"|format(confidence) }}%
+                </strong>
+            </p>
+
+        </div>
+
+    {% endif %}
+
+    <!-- Вероятности принадлежности к классам -->
+    {% if probabilities %}
+
+        <div class="probabilities">
+
+            <h3>Вероятности принадлежности к классам</h3>
+
+            {% for name, probability in probabilities.items() %}
+
+                <div class="probability-label">
+
+                    <span>{{ name }}</span>
+
+                    <span>
+                        {{ "%.2f"|format(probability) }}%
+                    </span>
+
+                </div>
+
+                <div class="progress">
+
+                    <div class="progress-bar
+                         {% if name == result %}winner{% endif %}"
+                         style="width: {{ probability }}%;">
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% endif %}
+
+    <div class="footer">
+        Классификация изображений с помощью
+        TensorFlow, Keras и FastAPI
+    </div>
+
+</div>
+
+</body>
+</html>
