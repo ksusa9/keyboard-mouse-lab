@@ -1,0 +1,16 @@
+
+.venv/
+.git/
+.vscode/
+__pycache__/
+**/__pycache__/
+dataset/
+dataset1/
+results/
+*.pyc
+*.zip
+*.csv
+.env
+.env.*
+model_*.keras
+training_results.png
